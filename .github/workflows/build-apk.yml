@@ -17,9 +17,12 @@ jobs:
       - name: Install Android SDK 36 & 37
         run: |
           SDKM=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
-          echo "Using: $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" "platforms;android-36" "platforms;android-37" "build-tools;36.0.0"
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0"
+          P37=$("$SDKM" --list 2>/dev/null | grep -oE 'platforms;android-37[^ ]*' | sort -V | tail -n 1 || true)
+          echo "Found API 37 package: $P37"
+          if [ -n "$P37" ]; then "$SDKM" "$P37"; fi
+
       - name: Set up Gradle 9.4.1
         uses: gradle/actions/setup-gradle@v4
         with:
